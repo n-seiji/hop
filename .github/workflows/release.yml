@@ -95,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ["22", "24", "26"]
+        node-version: ["22", "24", "26.15.1"]
     steps:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -229,7 +229,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           # Trusted Publishing (OIDC) requires Node >= 22.14 / npm >= 11.5.1. Use current LTS.
-          node-version: "26"
+          # 26.15.1 is the floor for CVE-2026-143945; ubuntu-latest's toolcache
+          # still has 26.15.0, so a floating "26" would install the vulnerable line.
+          node-version: "26.15.1"
           registry-url: "https://registry.npmjs.org"
 
       - name: Update npm for trusted publishing
