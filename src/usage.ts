@@ -32,6 +32,7 @@ Interactive picker keys:
 
 Options:
   --create               Create the worktree when jumping to a branch without one (always required, TTY or not)
+  --track <ref>          Remote branch a newly created worktree tracks (hop <branch> --create, hop root <branch>)
   --json                 Output JSON instead of plain text
   --force                Force removal even if the worktree is dirty (hop rm)
   --ext                  Also include external worktrees in the auto-cleanup scope (hop clean)

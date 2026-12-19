@@ -15,14 +15,15 @@ The CLI contract is defined in [design.md](design.md).
   `<parent-of-root>/_worktree/<repo>/<branch>`, so listing and path inference
   are fast and predictable.
 - **AI native** — every command completes non-interactively, `--json`
-  everywhere, paths on stdout / logs on stderr, and errors that tell you the
+  on every command except `hop init`, paths on stdout / logs on stderr, and errors that tell you the
   next step.
 
 ## Usage
 
 ```sh
 hop                # pick a worktree/branch interactively and cd into it
-hop feat/foo       # cd into feat/foo's worktree (add --create to create it if missing)
+hop feat/foo       # cd into feat/foo's worktree (add --create to create it if missing;
+                   # --track <ref> picks the remote branch the new one tracks)
 hop root           # cd into the root clone
 hop -              # cd back to the previous worktree
 

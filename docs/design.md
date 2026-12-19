@@ -9,7 +9,7 @@ with its fixed slot system, rebuilt as a stateless create-or-jump tool.
 |---|---|
 | zero setup | No state files, no init command. `git worktree list --porcelain` is the single source of truth. Works immediately in any repository |
 | convention over config | Placement is fixed by convention (ghq-style). Because the location is fixed, listing and inference are fast |
-| ai-native | Every command completes non-interactively. `--json` everywhere. Paths on stdout, logs on stderr. Errors include the next step |
+| ai-native | Every command completes non-interactively. `--json` on every command except `hop init`. Paths on stdout, logs on stderr. Errors include the next step |
 | fast list | One porcelain call, then fetch details (dirty / ahead-behind) only in parallel |
 
 ## Directory convention
@@ -30,14 +30,14 @@ with its fixed slot system, rebuilt as a stateless create-or-jump tool.
 
 ## Command surface — a single `hop`
 
-There is exactly one command: `hop`. Only five names are reserved as
-subcommands — `ls / rm / clean / root / init` — and a branch name that
+There is exactly one command: `hop`. Only six names are reserved as
+subcommands — `ls / rm / clean / root / init / help` — and a branch name that
 collides with one of them is escaped with `hop -- <branch>` (uniform across
 all commands). `eval "$(hop init zsh)"` defines the shell function used for
 auto-`cd`; the function only `cd`s when its stdout is a terminal, and
 otherwise (`p=$(hop …)`, a pipe) just prints the path like `command hop`.
 `--update` and `--version` are flags, not reserved words (see
-[Self-update](#self-update)), so the reserved list stays at five.
+[Self-update](#self-update)), so the reserved list stays at six.
 
 ### Navigation
 
@@ -107,7 +107,7 @@ otherwise.
 | `hop --version` | Prints hop's version (`package.json`'s, e.g. `0.1.5`) on stdout, exit 0 |
 
 `--update` and `--version` are **flags, not reserved words**: a git branch name
-cannot start with `-`, so the five reserved names stay five and no `--`
+cannot start with `-`, so the six reserved names stay six and no `--`
 escape is needed. Like `--help`, only the first argument counts (`hop --
 --update` is still an escaped jump). After `--update` only `--check` and
 `--json` are accepted; anything else is a usage error (exit 2), so a typo such
@@ -392,46 +392,14 @@ Applies a lightweight ports & adapters (hexagonal) style. All external
 dependencies (git subprocess / fs / TTY) are isolated in `infra/`; domain
 logic is pure functions with zero external dependencies.
 
-```
-src/
-├── cli.ts               # Entry point. Parses args → runs a command → renders the result
-├── cli-args.ts          # cli.ts only: the small argv parser (flags / positionals)
-├── domain/              # Pure functions only. May only import from within domain
-│   ├── schema.ts        #   valibot schemas: the JSON output contract and the Worktree type (kind: root|managed|external)
-│   ├── porcelain.ts     #   worktree list --porcelain parser
-│   ├── sanitize.ts      #   branch name → dir name
-│   ├── classify.ts      #   root/managed/external classification
-│   ├── tracking.ts      #   which remote branch a new branch tracks (origin wins)
-│   ├── garbage.ts       #   garbage detection for clean
-│   ├── git-executable.ts #  where the git binary may live (candidate list)
-│   ├── install-method.ts #  how this hop was installed → standalone (replaced) or a hint
-│   ├── posix-path.ts    #   parentDir / shortenHome (domain cannot import node:path)
-│   ├── ansi.ts          #   ESC and the SGR codes shared by hop ls and the picker
-│   ├── self-update.ts   #   versions, checksum file, fixed release URLs
-│   └── fatal-error.ts   #   escaped error → message + exit code
-├── infra/               # The only place with external dependencies. Implements domain's ports
-│   ├── git.ts           #   node:child_process execFile (argv array only)
-│   ├── git-executable.ts #  probes the candidates, caches the absolute path
-│   ├── executable.ts    #   first executable file among candidates (used by the git lookup)
-│   ├── fs.ts            #   realpath / exists / mkdir / readdir
-│   ├── repo.ts          #   classified worktree list, dirty check, how to check out a branch
-│   ├── lock.ts          #   per-repo mutation lock (withRepoLock)
-│   ├── term.ts          #   TTY detection, stderr logging
-│   ├── install-facts.ts #   realpath of the running binary / script → the facts install-method.ts decides on
-│   ├── release-http.ts  #   --update's only network access: fixed GitHub HTTPS GETs
-│   ├── capped-body.ts   #   reads a response body up to a size cap (Content-Length + counted bytes)
-│   ├── release-binary.ts #  sha256, writability check, atomic fsynced replacement of the running binary
-│   └── self-update.ts   #   assembles the three above into the SelfUpdatePort
-├── cli-fatal.ts         # cli.ts only: renders an escaped error (hop: … + envelope)
-├── cli-update.ts        # cli.ts only: `--update` argument parsing, wiring, reporting
-├── version.ts           # cli.ts only: hop's version, inlined from package.json
-├── commands/             # 1 command = 1 component. Cross-imports forbidden
-│   ├── jump.ts / ls.ts / pick.ts / rm.ts / clean.ts / root.ts / init.ts / self-update.ts
-│   │                    #   ★ Never renders. Only returns a structured Result
-│   │                    #   init.ts holds the `hop init zsh` template (strict quoting, idempotent)
-├── ui/                  # Self-drawn picker (raw-mode stdin, alternate screen on stderr). Wired to commands only via cli-pick.ts
-└── render.ts            # cli layer only: Result → plain / JSON. Never imported from commands
-```
+The directory tree is `src/` itself; per-directory responsibilities:
+
+- `domain/` — pure functions and ports only; may import only from within domain.
+- `infra/` — the only place with external dependencies (git subprocess, fs, TTY, network); implements domain's ports.
+- `commands/` — 1 command = 1 component. Never renders, only returns a structured `Result`. Commands do not import each other (helpers split out of a command, e.g. `clean-candidates.ts`, are the exception).
+- `ui/` — the self-drawn picker (raw-mode stdin, alternate screen on stderr), wired to commands only via `cli-pick.ts`.
+- `testing/` — test-support only; never imported by production code.
+- `cli.ts` and the `cli-*.ts` files — entry point, argument parsing, dispatch, fatal-error and update reporting; `render.ts` / `render-ls.ts` turn a `Result` into plain / JSON and are never imported from commands.
 
 - **Tests sit next to the code** (`foo.ts` → `foo.test.ts`): domain gets unit
   tests; commands get integration tests against a real git repo in a tmpdir.
