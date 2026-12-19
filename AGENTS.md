@@ -36,13 +36,7 @@ output format (plain/JSON) can never leak into the decision logic.
   definitions in docs/design.md — any change must come with a matching
   update to the design document.
 
-`.oxlintrc.json` enforces the import direction per layer
-(`no-restricted-imports`), the ban on Node built-ins in `domain/`
-(`import/no-nodejs-modules`), the ban on `any`, the ban on calling `console`
-directly, and circular imports. It does not enforce "no subprocess/fs
-outside `infra/`" (only `domain/` is checked), and the ban on `commands/`
-importing each other is a hand-written list of files in `.oxlintrc.json`, so
-a new file in `commands/` is not covered until it is added there.
+`.oxlintrc.json` enforces all of the above except "`commands/` never render" (a convention): the import direction per layer (`no-restricted-imports`, all subdirectories included), `fs` / `child_process` only in `infra/` and `testing/`, no Node built-ins in `domain/`, no `any`, no direct `console`, and no circular imports. `commands/` files may not import each other except the helper files allow-listed in `.oxlintrc.json`; any new file there is checked by default.
 
 ## Safety Rules for Destructive Operations
 

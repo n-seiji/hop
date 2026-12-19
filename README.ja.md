@@ -69,7 +69,7 @@ picker とそのキー、`hop root <branch>` などは [ガイド](docs/guide.ja
 
 ## AI coding agent 向け
 
-全コマンドが非対話で完結する。`--json` はどこでも使え、path は stdout、ログは stderr に出る。このリポジトリは [`using-hop`](plugins/hop/skills/using-hop/SKILL.md) skill を plugin として配布している。agent が `hop` を安全に使うための skill。
+全コマンドが非対話で完結する。`--json` は `hop init` 以外の全コマンドで使え、path は stdout、ログは stderr に出る。このリポジトリは [`using-hop`](plugins/hop/skills/using-hop/SKILL.md) skill を plugin として配布している。agent が `hop` を安全に使うための skill。
 
 ```sh
 # Claude Code

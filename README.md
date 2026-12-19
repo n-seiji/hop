@@ -69,7 +69,7 @@ The [guide](docs/guide.md#usage) covers the picker and its keys, `hop root <bran
 
 ## For AI coding agents
 
-Every command can complete non-interactively. `--json` works everywhere, paths go to stdout, and logs go to stderr. The repo ships the [`using-hop`](plugins/hop/skills/using-hop/SKILL.md) skill as a plugin. It teaches agents to drive `hop` safely.
+Every command can complete non-interactively. `--json` works on every command except `hop init`, paths go to stdout, and logs go to stderr. The repo ships the [`using-hop`](plugins/hop/skills/using-hop/SKILL.md) skill as a plugin. It teaches agents to drive `hop` safely.
 
 ```sh
 # Claude Code

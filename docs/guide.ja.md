@@ -14,14 +14,15 @@ CLI 契約は [design.md](design.md) で定義されている。
 - **Convention over config** — worktree は常に
   `<root の親>/_worktree/<repo>/<branch>` に置かれるため、一覧やパスの推測が
   速く予測可能。
-- **AI native** — 全コマンドが非対話で完結し、`--json` はどこでも使え、path
+- **AI native** — 全コマンドが非対話で完結し、`--json` は `hop init` 以外の全コマンドで使え、path
   は stdout・ログは stderr に出て、エラーは次の一手を教えてくれる。
 
 ## 使い方
 
 ```sh
 hop                # worktree/branch を対話的に選んで cd
-hop feat/foo       # feat/foo の worktree へ cd (未作成なら --create でその場で作成)
+hop feat/foo       # feat/foo の worktree へ cd (未作成なら --create でその場で作成。
+                   # --track <ref> で新規 branch が追跡する remote branch を指定)
 hop root           # root clone へ cd
 hop -              # 直前の worktree へ戻る
 

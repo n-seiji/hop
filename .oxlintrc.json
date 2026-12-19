@@ -16,7 +16,12 @@
 
     "import/no-named-export": "off",
     "import/prefer-default-export": "off",
-    "import/no-nodejs-modules": "off",
+    "import/no-nodejs-modules": [
+      "error",
+      {
+        "allow": ["path", "node:path", "os", "node:os"]
+      }
+    ],
     "unicorn/no-null": "off",
     "one-var": "off",
     "sort-vars": "off",
@@ -57,7 +62,7 @@
       }
     },
     {
-      "files": ["src/domain/*.ts"],
+      "files": ["src/domain/**/*.ts"],
       "rules": {
         "import/no-nodejs-modules": "error",
         "no-restricted-imports": [
@@ -81,7 +86,13 @@
       }
     },
     {
-      "files": ["src/infra/*.ts"],
+      "files": ["src/infra/**/*.ts", "src/testing/**/*.ts"],
+      "rules": {
+        "import/no-nodejs-modules": "off"
+      }
+    },
+    {
+      "files": ["src/infra/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -103,7 +114,7 @@
       }
     },
     {
-      "files": ["src/commands/*.ts"],
+      "files": ["src/commands/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -111,14 +122,11 @@
             "patterns": [
               {
                 "group": [
-                  "./jump.ts",
-                  "./ls.ts",
-                  "./rm.ts",
-                  "./init.ts",
-                  "./pick.ts",
-                  "./root.ts",
-                  "./clean.ts",
-                  "./self-update.ts",
+                  "./*.ts",
+                  "!./clean-candidates.ts",
+                  "!./root-holder-swap.ts",
+                  "!./self-update-attempt.ts",
+                  "!./self-update-standalone.ts",
                   "../ui/**",
                   "../cli.ts",
                   "../render.ts",
@@ -132,7 +140,7 @@
       }
     },
     {
-      "files": ["src/ui/*.ts", "src/ui/*.tsx"],
+      "files": ["src/ui/**/*.ts", "src/ui/**/*.tsx"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -170,7 +178,7 @@
       }
     },
     {
-      "files": ["src/testing/*.ts"],
+      "files": ["src/testing/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
